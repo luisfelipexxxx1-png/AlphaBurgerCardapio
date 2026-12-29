@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardápio Digital - Alpha Burger</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Montserrat:wght@500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #030938;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+
+  .menu-wrapper {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    background-color: #06118e;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Bordas quadriculadas superior e inferior */
+  .checker-border {
+    height: 26px;
+    width: 100%;
+    background-image:
+      linear-gradient(45deg, #ffffff 25%, transparent 25%),
+      linear-gradient(-45deg, #ffffff 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #ffffff 75%),
+      linear-gradient(-45deg, transparent 75%, #ffffff 75%);
+    background-size: 26px 26px;
+    background-position: 0 0, 0 13px, 13px -13px, -13px 0;
+    background-color: #06118e;
+  }
+
+  .content {
+    padding: 20px 22px 26px;
+  }
+
+  /* Cabeçalho */
+  .header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .title {
+    font-family: 'Silkscreen', monospace;
+    font-size: clamp(2.5rem, 7.5vw, 4.5rem);
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .burger-mascot {
+    width: clamp(50px, 9vw, 78px);
+    height: clamp(50px, 9vw, 78px);
+    margin-left: -4px;
+  }
+
+  .status-bar {
+    margin-top: 8px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .status-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  /* Grade principal */
+  .grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .section-badge {
+    background-color: #ffffff;
+    color: #06118e;
+    font-family: 'Silkscreen', monospace;
+    font-weight: 700;
+    font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+    text-align: center;
+    padding: 4px 16px;
+    border-radius: 999px;
+    margin: 0 auto 14px auto;
+    width: 82%;
+    text-transform: uppercase;
+  }
+
+  .section-badge.spaced {
+    margin-top: 18px;
+  }
+
+  /* Cards de itens interativos */
+  .item-card {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .item-card:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .item-name {
+    font-family: 'Silkscreen', monospace;
+    font-weight: 700;
+    font-size: clamp(0.98rem, 2.2vw, 1.25rem);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .item-sub {
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.66rem;
+    opacity: 0.9;
+  }
+
+  .item-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .item-price {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    white-space: nowrap;
+  }
+
+  .item-desc {
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-transform: uppercase;
+    color: #e4e9ff;
+    margin-top: 5px;
+  }
+
+  .btn-add {
+    background-color: #ffd21f;
+    color: #06118e;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Silkscreen', monospace;
+    font-weight: 700;
+    font-size: 0.76rem;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover {
+    background-color: #ffe05c;
+    transform: scale(1.03);
+  }
+
+  .btn-add:active {
+    transform: scale(0.97);
+  }
+
+  /* Controles rápidos para bebidas */
+  .qty-controls {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    color: #06118e;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .qty-btn {
+    background: transparent;
+    border: none;
+    color: #06118e;
+    font-family: 'Silkscreen', monospace;
+    font-weight: 700;
+    font-size: 0.95rem;
+    width: 26px;
+    height: 28px;
+    cursor: pointer;
+  }
+
+  .qty-btn:hover {
+    background: #e6ebff;
+  }
+
+  .qty-val {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* Quadro informativo de adicionais */
+  .info-note {
+    font-size: 0.72rem;
+    text-align: center;
+    background: rgba(255, 210, 31, 0.16);
+    border: 1px dashed #ffd21f;
+    color: #ffe885;
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  /* Rodapé PIX */
+  .footer {
+    margin-top: 22px;
+    text-align: center;
+    border-top: 1.5px dashed rgba(255, 255, 255, 0.25);
+    padding-top: 16px;
+  }
+
+  .pix-label {
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+  }
+
+  .pix-key-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 6px 12px;
+    border-radius: 10px;
+    margin: 4px 0;
+  }
+
+  .pix-key {
+    font-family: 'Silkscreen', monospace;
+    font-size: clamp(1rem, 2.8vw, 1.45rem);
+    font-weight: 700;
+  }
+
+  .btn-copy {
+    background: #ffffff;
+    color: #06118e;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 0.7rem;
+    cursor: pointer;
+  }
+
+  .pix-owner {
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.74rem;
+    margin-top: 2px;
+  }
+
+  .contact {
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.74rem;
+    margin-top: 6px;
+    opacity: 0.92;
+  }
+
+  /* Barra fixa do carrinho no rodapé */
+  .cart-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffd21f;
+    color: #06118e;
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 -6px 25px rgba(0, 0, 0, 0.55);
+    z-index: 900;
+    cursor: pointer;
+  }
+
+  .cart-bar-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cart-bar-count {
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .cart-bar-total {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .cart-bar-btn {
+    background: #06118e;
+    color: #ffffff;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+  }
+
+  /* Modais (Adicionais e Checkout) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 36, 0.84);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 14px;
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: #0815a3;
+    border: 2px solid #ffffff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.2);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .modal-title {
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.15rem;
+    color: #ffd21f;
+  }
+
+  .btn-close {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .addon-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 9px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  .addon-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: #ffd21f;
+    margin-right: 10px;
+  }
+
+  .addon-left {
+    display: flex;
+    align-items: center;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+  }
+
+  .addon-price {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700;
+    color: #ffd21f;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    color: #dce3ff;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background: #040b5e;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .form-input::placeholder, .form-textarea::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .radio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .radio-card {
+    background: #040b5e;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    padding: 9px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .radio-card.active {
+    background: #ffd21f;
+    color: #06118e;
+    border-color: #ffd21f;
+  }
+
+  .cart-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+
+  .cart-item-title {
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+  }
+
+  .cart-item-sub {
+    font-size: 0.74rem;
+    color: #dce3ff;
+    margin-top: 3px;
+  }
+
+  .btn-remove {
+    background: #ff4757;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-whatsapp {
+    width: 100%;
+    background: #25d366;
+    color: #042410;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+  }
+
+  .btn-whatsapp:hover {
+    background: #2ee673;
+  }
+
+  @media (max-width: 660px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .section-badge {
+      width: 92%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="menu-wrapper">
+  <div class="checker-border"></div>
+
+  <div class="content">
+    <!-- Cabeçalho -->
+    <div class="header">
+      <div class="title">
+        CARDAPI
+        <span class="burger-mascot" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="100%" height="100%">
+            <path d="M18 44 C18 20, 82 20, 82 44 Z" fill="#e59a3c" stroke="#111" stroke-width="3.5"/>
+            <ellipse cx="38" cy="27" rx="2.5" ry="1.5" fill="#fff3d1"/>
+            <ellipse cx="52" cy="24" rx="2.5" ry="1.5" fill="#fff3d1"/>
+            <ellipse cx="64" cy="29" rx="2.5" ry="1.5" fill="#fff3d1"/>
+            <ellipse cx="43" cy="36" rx="5.5" ry="7.5" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+            <ellipse cx="57" cy="36" rx="5.5" ry="7.5" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+            <circle cx="44" cy="37" r="2.2" fill="#111"/>
+            <circle cx="58" cy="37" r="2.2" fill="#111"/>
+            <path d="M14 46 Q24 52 34 46 T54 46 T74 46 T86 46 L84 52 Q72 57 60 52 T36 52 T16 52 Z" fill="#52b736" stroke="#111" stroke-width="2.5"/>
+            <polygon points="18,51 82,51 74,63 58,55 44,65 26,55" fill="#ffd21f" stroke="#111" stroke-width="2.5"/>
+            <rect x="16" y="56" width="68" height="12" rx="6" fill="#6e351a" stroke="#111" stroke-width="3"/>
+            <path d="M20 68 L80 68 C80 78, 20 78, 20 68 Z" fill="#e59a3c" stroke="#111" stroke-width="3.5"/>
+            <path d="M84 48 C92 42, 97 48, 92 56 C89 60, 83 58, 82 54 Z" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+          </svg>
+        </span>
+      </div>
+      <div class="status-bar">
+        <span class="status-pill">🕒 Funcionamento: 19:00 às 00:00</span>
+        <span class="status-pill">📍 @ALPHA1BURGER</span>
+      </div>
+    </div>
+
+    <!-- Colunas do Cardápio -->
+    <div class="grid">
+      <!-- COLUNA ESQUERDA: BURGERS -->
+      <div>
+        <div class="section-badge">BURGERS</div>
+        <div id="burgers-list"></div>
+      </div>
+
+      <!-- COLUNA DIREITA: BEBIDAS, ADICIONAIS E OUTROS -->
+      <div>
+        <div class="section-badge">BEBIDAS</div>
+        <div id="drinks-list"></div>
+
+        <div class="section-badge spaced">ADICIONAIS</div>
+        <div class="info-note">💡 Clique em "+ PEDIR" no seu lanche para escolher os adicionais e observações!</div>
+        <div id="addons-reference"></div>
+
+        <div class="section-badge spaced">OUTROS</div>
+        <div id="others-list"></div>
+      </div>
+    </div>
+
+    <!-- Rodapé PIX e Contato -->
+    <div class="footer">
+      <div class="pix-label">CHAVE PIX (NUBANK)</div>
+      <div class="pix-key-box">
+        <span class="pix-key" id="pix-text">067.953.222-62</span>
+        <button class="btn-copy" onclick="copyPix()">COPIAR PIX</button>
+      </div>
+      <div class="pix-owner">LUIS FELIPE MACIEL DA SILVA</div>
+      <div class="contact">@ALPHA1BURGER | WHATSAPP: (91) 99300-5233</div>
+    </div>
+  </div>
+
+  <div class="checker-border"></div>
+</div>
+
+<!-- Barra Inferior do Carrinho -->
+<div class="cart-bar" onclick="openCheckout()">
+  <div class="cart-bar-info">
+    <span class="cart-bar-count" id="cart-count">0 ITENS NO PEDIDO</span>
+    <span class="cart-bar-total" id="cart-total">R$ 0,00</span>
+  </div>
+  <button class="cart-bar-btn">FINALIZAR PEDIDO ➔</button>
+</div>
+
+<!-- Modal 1: Personalizar Lanche (Adicionais + Obs) -->
+<div class="modal-backdrop" id="customize-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-item-name">PERSONALIZAR</h3>
+      <button class="btn-close" onclick="closeCustomize()">✕</button>
+    </div>
+
+    <p id="modal-item-desc" style="font-size: 0.78rem; color: #dce3ff; margin-bottom: 12px;"></p>
+
+    <div class="form-group">
+      <label class="form-label">Deseja Adicionais?</label>
+      <div id="modal-addons-list"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Observações (ex: sem cebola, sem repolho, ponto da carne)</label>
+      <input type="text" id="modal-item-obs" class="form-input" placeholder="Ex: Sem repolho e sem tomate...">
+    </div>
+
+    <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; margin-top: 14px;">
+      <span class="form-label" style="margin:0;">Quantidade:</span>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeModalQty(-1)">-</button>
+        <span class="qty-val" id="modal-qty">1</span>
+        <button class="qty-btn" onclick="changeModalQty(1)">+</button>
+      </div>
+    </div>
+
+    <button class="btn-add" style="width:100%; padding:13px; font-size:0.9rem; margin-top:10px;" onclick="confirmAddItem()">
+      ADICIONAR AO PEDIDO (<span id="modal-subtotal">R$ 0,00</span>)
+    </button>
+  </div>
+</div>
+
+<!-- Modal 2: Carrinho, Endereço e Pagamento -->
+<div class="modal-backdrop" id="checkout-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">SEU PEDIDO</h3>
+      <button class="btn-close" onclick="closeCheckout()">✕</button>
+    </div>
+
+    <div id="cart-items-container" style="margin-bottom: 14px;"></div>
+
+    <div class="form-group">
+      <label class="form-label">Seu Nome *</label>
+      <input type="text" id="cust-name" class="form-input" placeholder="Digite seu nome">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tipo de Entrega *</label>
+      <div class="radio-grid">
+        <div class="radio-card active" id="opt-delivery" onclick="setDeliveryType('Entrega')">🛵 ENTREGA</div>
+        <div class="radio-card" id="opt-pickup" onclick="setDeliveryType('Retirada')">🏪 RETIRADA NO LOCAL</div>
+      </div>
+    </div>
+
+    <div id="address-fields">
+      <div class="form-group">
+        <label class="form-label">Rua e Número *</label>
+        <input type="text" id="cust-street" class="form-input" placeholder="Ex: Av. São Benedito, nº 120">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bairro *</label>
+        <input type="text" id="cust-neighborhood" class="form-input" placeholder="Ex: Samambaia">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ponto de Referência</label>
+        <input type="text" id="cust-ref" class="form-input" placeholder="Ex: Próximo ao mercadinho...">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Forma de Pagamento *</label>
+      <select id="cust-payment" class="form-select" onchange="togglePaymentFields()">
+        <option value="PIX">PIX (Chave: 067.953.222-62)</option>
+        <option value="Dinheiro">Dinheiro</option>
+        <option value="Cartão (Débito/Crédito)">Cartão (Débito / Crédito)</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="pix-checkout-box" style="background:rgba(255,255,255,0.1); padding:10px; border-radius:10px; text-align:center;">
+      <div style="font-size:0.75rem; margin-bottom:4px;">Chave PIX CPF: <strong>067.953.222-62</strong></div>
+      <button type="button" class="btn-copy" onclick="copyPix()">COPIAR CHAVE PIX</button>
+    </div>
+
+    <div class="form-group" id="change-box" style="display:none;">
+      <label class="form-label">Precisa de troco para quanto?</label>
+      <input type="text" id="cust-change" class="form-input" placeholder="Ex: Troco para R$ 50,00 (ou Não preciso)">
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Chakra Petch', sans-serif; font-size:1.25rem; font-weight:700; border-top:1.5px dashed rgba(255,255,255,0.3); padding-top:10px; margin-top:8px;">
+      <span>TOTAL DO PEDIDO:</span>
+      <span style="color:#ffd21f;" id="checkout-total">R$ 0,00</span>
+    </div>
+
+    <button class="btn-whatsapp" onclick="sendToWhatsApp()">
+      📲 ENVIAR PEDIDO NO WHATSAPP
+    </button>
+  </div>
+</div>
+
+<script>
+  const WHATSAPP_NUMBER = "5591993005233";
+
+  const burgers = [
+    { id: "big-burger", name: "BIG BURGER", price: 10.00, desc: "PÃO, ALFACE, TOMATE, REPOLHO, 1 BLEND BOVINO 120G E QUEIJO." },
+    { id: "big-classic", name: "BIG CLASSIC", price: 13.00, desc: "PÃO, ALFACE, REPOLHO, TOMATE, 1 BLEND BOVINO 120G, QUEIJO E CHEDDAR." },
+    { id: "cheddar", name: "CHEDDAR", price: 16.00, desc: "PÃO, CHEDDAR, 1 BLEND BOVINO 120G, QUEIJO E MAIS CHEDDAR." },
+    { id: "especial", name: "ESPECIAL", price: 19.00, desc: "PÃO, ALFACE, REPOLHO, TOMATE, CALABRESA, 1 BLEND BOVINO 120G, QUEIJO E CHEDDAR." },
+    { id: "bacon-b", name: "BACON B.", price: 19.00, desc: "PÃO, ALFACE, REPOLHO, TOMATE, BLEND BOVINO 120G, QUEIJO, BACON E CHEDDAR." },
+    { id: "o-brabo", name: "O BRABO", price: 23.00, desc: "PÃO, ALFACE, REPOLHO, TOMATE, 2 OVOS, 2 BLEND BOVINO 120G, QUEIJO E CHEDDAR." },
+    { id: "bufalo", name: "BÚFALO", price: 25.00, desc: "PÃO, ALFACE, REPOLHO, TOMATE, CALABRESA, OVO, 1 BLEND BOVINO 120G, QUEIJO, BACON E CHEDDAR." },
+    { id: "grande", name: "GRANDE", price: 33.00, desc: "PÃO, ALFACE, REPOLHO, TOMATE, 2 OVOS, BASTANTE CALABRESA, 2 BLEND BOVINO 120G, QUEIJO, BACON E MUITO CHEDDAR." }
+  ];
+
+  const others = [
+    { id: "misto-quente", name: "MISTO QUENTE", price: 6.00, desc: "PÃO, QUEIJO E PRESUNTO." }
+  ];
+
+  const drinks = [
+    { id: "coca", name: "COCA", sub: "350ML", price: 5.00 },
+    { id: "laranja", name: "LARANJA", sub: "350ML", price: 5.00 },
+    { id: "tuchaua", name: "TUCHAUÁ", sub: "350ML", price: 5.00 }
+  ];
+
+  const addons = [
+    { id: "ovo", name: "OVO", price: 2.00 },
+    { id: "cheddar-add", name: "CHEDDAR", price: 5.00 },
+    { id: "calabresa", name: "CALABRESA", price: 5.00 },
+    { id: "bacon", name: "BACON", price: 5.00 },
+    { id: "blend", name: "BLEND BOV.", price: 7.00 }
+  ];
+
+  let cart = [];
+  let drinkCounts = { coca: 0, laranja: 0, tuchaua: 0 };
+  let currentItem = null;
+  let modalQty = 1;
+  let deliveryType = "Entrega";
+
+  function formatBRL(val) {
+    return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  function renderMenu() {
+    // Render Burgers
+    const burgersEl = document.getElementById("burgers-list");
+    burgersEl.innerHTML = burgers.map(b => `
+      <div class="item-card">
+        <div class="item-top">
+          <span class="item-name">${b.name}</span>
+          <div class="item-right">
+            <span class="item-price">${formatBRL(b.price)}</span>
+            <button class="btn-add" onclick="openCustomize('${b.id}', 'burger')">+ PEDIR</button>
+          </div>
+        </div>
+        <p class="item-desc">${b.desc}</p>
+      </div>
+    `).join("");
+
+    // Render Outros
+    const othersEl = document.getElementById("others-list");
+    othersEl.innerHTML = others.map(o => `
+      <div class="item-card">
+        <div class="item-top">
+          <span class="item-name">${o.name}</span>
+          <div class="item-right">
+            <span class="item-price">${formatBRL(o.price)}</span>
+            <button class="btn-add" onclick="openCustomize('${o.id}', 'other')">+ PEDIR</button>
+          </div>
+        </div>
+        <p class="item-desc">${o.desc}</p>
+      </div>
+    `).join("");
+
+    // Render Bebidas
+    const drinksEl = document.getElementById("drinks-list");
+    drinksEl.innerHTML = drinks.map(d => `
+      <div class="item-card">
+        <div class="item-top">
+          <span class="item-name">${d.name} <span class="item-sub">${d.sub}</span></span>
+          <div class="item-right">
+            <span class="item-price">${formatBRL(d.price)}</span>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateDrink('${d.id}', -1)">-</button>
+              <span class="qty-val" id="drink-qty-${d.id}">${drinkCounts[d.id]}</span>
+              <button class="qty-btn" onclick="updateDrink('${d.id}', 1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    // Render Tabela de Referência de Adicionais
+    const addonsRefEl = document.getElementById("addons-reference");
+    addonsRefEl.innerHTML = addons.map(a => `
+      <div class="item-card" style="padding: 8px 12px; margin-bottom: 7px;">
+        <div class="item-top">
+          <span class="item-name" style="font-size:0.95rem;">${a.name}</span>
+          <span class="item-price" style="font-size:1rem;">+ ${formatBRL(a.price)}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function updateDrink(id, delta) {
+    drinkCounts[id] = Math.max(0, (drinkCounts[id] || 0) + delta);
+    document.getElementById(`drink-qty-${id}`).textContent = drinkCounts[id];
+    updateCartBar();
+  }
+
+  function openCustomize(id, type) {
+    currentItem = type === "burger"
+      ? burgers.find(i => i.id === id)
+      : others.find(i => i.id === id);
+    modalQty = 1;
+
+    document.getElementById("modal-item-name").textContent = currentItem.name;
+    document.getElementById("modal-item-desc").textContent = currentItem.desc;
+    document.getElementById("modal-item-obs").value = "";
+    document.getElementById("modal-qty").textContent = modalQty;
+
+    const addonsListEl = document.getElementById("modal-addons-list");
+    addonsListEl.innerHTML = addons.map(a => `
+      <label class="addon-option">
+        <span class="addon-left">
+          <input type="checkbox" value="${a.id}" onchange="updateModalSubtotal()">
+          ${a.name}
+        </span>
+        <span class="addon-price">+ ${formatBRL(a.price)}</span>
+      </label>
+    `).join("");
+
+    updateModalSubtotal();
+    document.getElementById("customize-modal").classList.add("open");
+  }
+
+  function closeCustomize() {
+    document.getElementById("customize-modal").classList.remove("open");
+  }
+
+  function changeModalQty(delta) {
+    modalQty = Math.max(1, modalQty + delta);
+    document.getElementById("modal-qty").textContent = modalQty;
+    updateModalSubtotal();
+  }
+
+  function getSelectedAddons() {
+    const checked = Array.from(document.querySelectorAll("#modal-addons-list input:checked")).map(el => el.value);
+    return addons.filter(a => checked.includes(a.id));
+  }
+
+  function updateModalSubtotal() {
+    if (!currentItem) return;
+    const selected = getSelectedAddons();
+    const addonsTotal = selected.reduce((sum, a) => sum + a.price, 0);
+    const total = (currentItem.price + addonsTotal) * modalQty;
+    document.getElementById("modal-subtotal").textContent = formatBRL(total);
+  }
+
+  function confirmAddItem() {
+    const selectedAddons = getSelectedAddons();
+    const obs = document.getElementById("modal-item-obs").value.trim();
+    const addonsTotal = selectedAddons.reduce((sum, a) => sum + a.price, 0);
+    const unitPrice = currentItem.price + addonsTotal;
+
+    cart.push({
+      uid: Date.now() + Math.random(),
+      name: currentItem.name,
+      qty: modalQty,
+      unitPrice,
+      addons: selectedAddons,
+      obs
+    });
+
+    closeCustomize();
+    updateCartBar();
+  }
+
+  function removeCartItem(uid) {
+    cart = cart.filter(item => item.uid !== uid);
+    updateCartBar();
+    renderCheckoutItems();
+  }
+
+  function getCartTotals() {
+    let totalItems = 0;
+    let totalPrice = 0;
+
+    cart.forEach(item => {
+      totalItems += item.qty;
+      totalPrice += item.unitPrice * item.qty;
+    });
+
+    drinks.forEach(d => {
+      const q = drinkCounts[d.id] || 0;
+      if (q > 0) {
+        totalItems += q;
+        totalPrice += d.price * q;
+      }
+    });
+
+    return { totalItems, totalPrice };
+  }
+
+  function updateCartBar() {
+    const { totalItems, totalPrice } = getCartTotals();
+    document.getElementById("cart-count").textContent =
+      `${totalItems} ${totalItems === 1 ? "ITEM" : "ITENS"} NO PEDIDO`;
+    document.getElementById("cart-total").textContent = formatBRL(totalPrice);
+  }
+
+  function openCheckout() {
+    renderCheckoutItems();
+    document.getElementById("checkout-modal").classList.add("open");
+  }
+
+  function closeCheckout() {
+    document.getElementById("checkout-modal").classList.remove("open");
+  }
+
+  function renderCheckoutItems() {
+    const container = document.getElementById("cart-items-container");
+    const { totalItems, totalPrice } = getCartTotals();
+    document.getElementById("checkout-total").textContent = formatBRL(totalPrice);
+
+    if (totalItems === 0) {
+      container.innerHTML = `<p style="text-align:center; padding:14px; background:rgba(255,255,255,0.08); border-radius:10px; font-size:0.85rem;">Seu carrinho ainda está vazio. Escolha um lanche ou bebida no cardápio!</p>`;
+      return;
+    }
+
+    let html = "";
+
+    cart.forEach(item => {
+      const addonsText = item.addons.length
+        ? `<div class="cart-item-sub">+ Adicionais: ${item.addons.map(a => a.name).join(", ")}</div>`
+        : "";
+      const obsText = item.obs
+        ? `<div class="cart-item-sub">Obs: ${item.obs}</div>`
+        : "";
+
+      html += `
+        <div class="cart-item-row">
+          <div>
+            <div class="cart-item-title">${item.qty}x ${item.name} — ${formatBRL(item.unitPrice * item.qty)}</div>
+            ${addonsText}
+            ${obsText}
+          </div>
+          <button class="btn-remove" onclick="removeCartItem(${item.uid})">Remover</button>
+        </div>
+      `;
+    });
+
+    drinks.forEach(d => {
+      const q = drinkCounts[d.id] || 0;
+      if (q > 0) {
+        html += `
+          <div class="cart-item-row">
+            <div>
+              <div class="cart-item-title">${q}x ${d.name} (${d.sub}) — ${formatBRL(d.price * q)}</div>
+            </div>
+            <button class="btn-remove" onclick="updateDrink('${d.id}', -${q}); renderCheckoutItems();">Remover</button>
+          </div>
+        `;
+      }
+    });
+
+    container.innerHTML = html;
+  }
+
+  function setDeliveryType(type) {
+    deliveryType = type;
+    document.getElementById("opt-delivery").classList.toggle("active", type === "Entrega");
+    document.getElementById("opt-pickup").classList.toggle("active", type === "Retirada");
+    document.getElementById("address-fields").style.display = type === "Entrega" ? "block" : "none";
+  }
+
+  function togglePaymentFields() {
+    const pay = document.getElementById("cust-payment").value;
+    document.getElementById("pix-checkout-box").style.display = pay === "PIX" ? "block" : "none";
+    document.getElementById("change-box").style.display = pay === "Dinheiro" ? "block" : "none";
+  }
+
+  function copyPix() {
+    navigator.clipboard.writeText("067.953.222-62");
+    alert("Chave PIX (067.953.222-62) copiada!");
+  }
+
+  function sendToWhatsApp() {
+    const { totalItems, totalPrice } = getCartTotals();
+    if (totalItems === 0) {
+      alert("Adicione pelo menos 1 item antes de enviar o pedido!");
+      return;
+    }
+
+    const name = document.getElementById("cust-name").value.trim();
+    if (!name) {
+      alert("Por favor, informe seu nome.");
+      return;
+    }
+
+    let addressBlock = `*Tipo:* Retirada no local`;
+    if (deliveryType === "Entrega") {
+      const street = document.getElementById("cust-street").value.trim();
+      const neighborhood = document.getElementById("cust-neighborhood").value.trim();
+      const ref = document.getElementById("cust-ref").value.trim();
+
+      if (!street || !neighborhood) {
+        alert("Por favor, preencha a rua/número e o bairro para entrega.");
+        return;
+      }
+      addressBlock = `*Tipo:* Entrega\n*Endereço:* ${street}\n*Bairro:* ${neighborhood}`;
+      if (ref) addressBlock += `\n*Referência:* ${ref}`;
+    }
+
+    const payment = document.getElementById("cust-payment").value;
+    let paymentBlock = `*Pagamento:* ${payment}`;
+    if (payment === "Dinheiro") {
+      const change = document.getElementById("cust-change").value.trim();
+      if (change) paymentBlock += `\n*Troco:* ${change}`;
+    }
+
+    let itemsLines = [];
+    cart.forEach(item => {
+      let line = `• *${item.qty}x ${item.name}* (${formatBRL(item.unitPrice * item.qty)})`;
+      if (item.addons.length) {
+        line += `\n   + Adicionais: ${item.addons.map(a => a.name).join(", ")}`;
+      }
+      if (item.obs) {
+        line += `\n   _Obs: ${item.obs}_`;
+      }
+      itemsLines.push(line);
+    });
+
+    drinks.forEach(d => {
+      const q = drinkCounts[d.id] || 0;
+      if (q > 0) {
+        itemsLines.push(`• *${q}x ${d.name} ${d.sub}* (${formatBRL(d.price * q)})`);
+      }
+    });
+
+    const msg =
+`🍔 *NOVO PEDIDO - ALPHA BURGER* 🍔
+
+*Cliente:* ${name}
+
+*ITENS DO PEDIDO:*
+${itemsLines.join("\n")}
+
+*TOTAL:* ${formatBRL(totalPrice)}
+
+${addressBlock}
+${paymentBlock}`;
+
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  }
+
+  renderMenu();
+</script>
+</body>
+</html>
